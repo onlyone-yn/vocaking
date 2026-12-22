@@ -281,7 +281,7 @@ function needWords() {
 $('startTest').addEventListener('click', () => { if (needWords()) startQuiz(shuffle(pool()).slice(0, wantedCount())); });
 $('retryReview').addEventListener('click', () => {
   if (quiz.ex) startExCard(shuffle(quiz.review), quiz.from); // 예문 카드 → 예문 카드로 다시
-  else if (quiz.from === 'exam') startExam(shuffle(quiz.review)); // 빈칸 선택 → 빈칸 선택으로 다시
+  else if (quiz.from === 'exam') startExam(shuffle(quiz.review)); // 예문 빈칸 → 예문 빈칸으로 다시
   else startQuiz(shuffle(quiz.review), quiz.from);
 });
 function quizBack() { if (quiz && quiz.from === 'note' && me()) renderNotePage(false); else show('home'); }

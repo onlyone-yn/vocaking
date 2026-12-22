@@ -1,6 +1,6 @@
 /* 예문 테스트 두 가지 (예문 단어장의 문장으로 출제)
    - 📖 예문 카드: 카드 테스트와 같은 화면. 예문 속 강조 단어의 뜻을 떠올리고, 카드를 눌러 확인한 뒤 ✅⭐❌ (해석 없음)
-   - ✏️ 빈칸 선택: 예문의 강조 단어 자리가 빈칸, 해석을 보고 5개 중에 고른다 (자동 채점, 틀리면 ❌)
+   - ✏️ 예문 빈칸: 예문의 강조 단어 자리가 빈칸, 해석을 보고 5개 중에 고른다 (자동 채점, 틀리면 ❌)
    - 단어마다 예문이 여러 개면 문제를 낼 때마다 그중 하나를 무작위로 고른다
    - 예문 데이터(words/부문-ex.js)는 이 버튼을 누를 때만 불러온다 → 평소에는 가볍다
    - 오답 보기는 같은 Day의 다른 단어에서 고르고, 뜻이 같은 단어(under/below 등)는 빼서 정답이 두 개가 되지 않게 한다 */
@@ -79,7 +79,7 @@ const boldHtml = (en) => exParts(en).map((p) => (p.bold ? `<b class="ex-hl">${es
 const boldText = (en) => exParts(en).filter((p) => p.bold).map((p) => p.t.replace(/[.,!?;:]+$/, '')).join(' … ');
 const plainText = (en) => en.replace(/\*/g, '');
 
-// 전치사·접속사는 빈칸에 다른 보기(that, when 등)도 문법상 들어갈 수 있어서 빈칸 선택에서는 빼고 예문 카드로만 연습한다
+// 전치사·접속사는 빈칸에 다른 보기(that, when 등)도 문법상 들어갈 수 있어서 예문 빈칸에서는 빼고 예문 카드로만 연습한다
 const blankOk = (w) => !/^(전|접|관대)/.test(posOf(w));
 const pickEx = (w) => { const L = EXAMPLES[WORD_IDX.get(w)]; return L[Math.floor(Math.random() * L.length)]; };
 const hasEx = (w) => (EXAMPLES[WORD_IDX.get(w)] || []).length > 0;
@@ -135,7 +135,7 @@ function answerExam(a) {
 function finishExam() {
   // 결과 화면은 카드 테스트와 같은 것을 쓴다
   quiz = { words: ex.qs.map((q) => q.w), marks: ex.marks, from: 'exam', i: ex.marks.length };
-  window.SITE_SUB = `${DIV.name} 빈칸 선택`;
+  window.SITE_SUB = `${DIV.name} 예문 빈칸`;
   showResult();
 }
 
