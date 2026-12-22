@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 검색엔진(구글, 네이버 등)에 노출되지 않도록 설정 -->
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="Yeti" content="noindex, nofollow">
+<meta http-equiv="Cache-Control" content="no-cache">
+<title>단어왕 선발대회</title>
+<script>
+  /* ================= 여기만 고치면 되는 설정 =================
+     V: 수정할 때마다 바꾸는 버전 번호 (학생 폰이 새 버전을 받게)
+     대회 정보, 공지(대문 / 부문별) */
+  const V = '20261222a';
+  const CONTEST = {
+    round: '제 4회',
+    start: '2027-02-22', end: '2027-02-23',   // D-day 계산용
+    dateText: '2027. 02. 22-23',
+    info: '오후 2시 ~ 2시 30분 · 객관식 50문제',
+  };
+  // 부문: 주소 ?d=e 처럼 들어온다
+  const DIVS = {
+    e:   { name: '초등부', count: '500개' },
+    m:   { name: '중등부', count: '1000개' },
+    h12: { name: '고 1,2', count: '2000개' },
+    h3:  { name: '고3',   count: '3000개' },
+  };
+  // 공지: 비워 두면('') 안 보인다
+  //  - 대문 공지: text만
+  //  - 부문 공지: text와 범위(from~to Day). 범위를 적으면 '이 범위 선택' 버튼이 생긴다
+  const NOTICE = {
+    landing: '',
+    e:   { text: '', from: 0, to: 0 },
+    m:   { text: '', from: 0, to: 0 },
+    h12: { text: '', from: 0, to: 0 },
+    h3:  { text: '', from: 0, to: 0 },
+  };
+  /* ========================================================= */
+  const D = new URLSearchParams(location.search).get('d');
+  const DIV = DIVS[D] ? { id: D, ...DIVS[D] } : null;
+  document.documentElement.className = DIV ? 'is-div' : 'is-landing';
+  document.title = DIV ? `단어왕 ${DIV.name}` : '단어왕 선발대회';
+  // 대회까지 남은 날 (한국 날짜 기준)
+  function dday() {
+    const today = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
+    today.setHours(0, 0, 0, 0);
+    const s = new Date(CONTEST.start + 'T00:00:00'), e = new Date(CONTEST.end + 'T00:00:00');
+    const n = Math.round((s - today) / 864e5);
+    if (n > 0) return 'D-' + n;
+    if (today <= e) return 'D-DAY';
+    return '';
+  }
+  document.write(`<link rel="stylesheet" href="style.css?v=${V}">`);
+</script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="brand">onlyone edu</div>
+
+<!-- ========== 대문: 부문 선택 ========== -->
+<main id="landing" class="screen">
+  <p class="kicker" id="round"></p>
+  <header class="title-row">
+    <svg class="folder" viewBox="0 0 58 46" aria-hidden="true"><path d="M2 6a4 4 0 0 1 4-4h14l6 6h26a4 4 0 0 1 4 4v28a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z" fill="#fff"/><rect x="22" y="11" width="31" height="3" fill="#0b0b0b"/></svg>
+    <div class="sel-box"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><h1>단어왕 선발대회</h1></div>
+  </header>
+
+  <div class="card">
+    <div class="win-bar"><span>대회안내</span></div>
+    <p class="date" id="dateText"></p>
+    <div class="info-line"><span class="muted" id="infoText"></span><span class="dday big" id="ddayL"></span></div>
+  </div>
+
+  <div class="card">
+    <div class="win-bar"><span>부문 선택</span></div>
+    <p class="hint lead">내 부문을 눌러 단어 공부를 시작하세요.</p>
+    <div class="div-grid" id="divGrid"></div>
+  </div>
+
+  <div class="card hidden" id="landNotice">
+    <div class="win-bar"><span>공지</span></div>
+    <p class="notice-line" id="landNoticeText"></p>
+  </div>
+</main>
+
+<!-- ========== 부문 화면 ========== -->
+<section id="home" class="screen">
+  <div class="top-line">
+    <a class="link" href="./">← 부문 선택</a>
+    <span class="dday" id="ddayD"></span>
+  </div>
+  <header class="title-row">
+    <svg class="folder" viewBox="0 0 58 46" aria-hidden="true"><path d="M2 6a4 4 0 0 1 4-4h14l6 6h26a4 4 0 0 1 4 4v28a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z" fill="#fff"/><rect x="22" y="11" width="31" height="3" fill="#0b0b0b"/></svg>
+    <div class="sel-box"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><h1 id="divTitle"></h1></div>
+  </header>
+
+  <!-- 부문 공지 (index.html 위쪽 NOTICE에서 고친다) -->
+  <div id="notice" class="notice hidden">
+    <p class="notice-text" id="noticeText"></p>
+    <button type="button" class="notice-btn hidden" id="noticeBtn">이 범위 선택</button>
+  </div>
+
+  <div class="card">
+    <div class="win-bar"><span>프로필</span></div>
+    <div id="profileCard" class="profile-card"></div>
+  </div>
+
+  <div id="rangeCard" class="card">
+    <div class="win-bar"><span>단어 테스트</span></div>
+    <div class="type-row range-head">
+      <h2 class="inline-h2"><span class="step">01</span> 범위 선택</h2>
+      <div class="seg range-seg" id="rangeSeg">
+        <button type="button" data-mode="pick" class="on">직접 고르기</button>
+        <button type="button" data-mode="range">연속 범위</button>
+      </div>
+    </div>
+    <p class="hint warn pick-warn hidden" id="pickWarn">Day별 암기율 표에서 Day를 선택해 주세요.</p>
+    <div id="pickBox">
+      <div class="pick-info hidden" id="pickInfo">
+        <span>선택한 Day: <b id="pickText">아직 없어요</b></span>
+        <button type="button" class="chip hidden" id="pickClear">해제</button>
+      </div>
+    </div>
+    <div class="row hidden" id="rangeRow">
+      <label>시작 <select id="dayFrom"></select></label>
+      <span class="tilde">~</span>
+      <label>끝 <select id="dayTo"></select></label>
+    </div>
+
+    <h2 class="count-h2"><span><span class="step">02</span> 문제 개수</span><span class="pool-inline">선택된 단어: <b id="useCount">0</b>/<span id="poolCount">0</span>개</span></h2>
+    <div class="row count-row">
+      <div class="stepper">
+        <button class="step-btn" data-d="-10">−10</button>
+        <input id="count" type="number" min="1" value="100" inputmode="numeric">
+        <button class="step-btn" data-d="10">+10</button>
+      </div>
+      <div class="presets">
+        <button class="chip" data-n="50">50</button>
+        <button class="chip" data-n="100">100</button>
+        <button class="chip" id="allBtn">전체</button>
+      </div>
+    </div>
+    <p class="hint count-note" id="countWarn"></p>
+
+    <button id="quickStart" class="btn primary wide quick-btn"><span class="bt"><span class="bi">⚡</span> 빠른 선별</span><small>Day별로 모르는 단어만 선택해 오답 노트에 추가</small></button>
+    <div class="actions">
+      <button id="startTest" class="btn primary sub-btn"><span class="bt"><span class="bi">🃏</span> 카드 테스트</span><small>선택한 범위에서 원하는 개수만큼 랜덤으로 출제</small></button>
+      <button id="makeSheet" class="btn secondary sub-btn"><span class="bt"><span class="bi">🖨️</span> 시험지 만들기</span><small>시험지와 답안지 인쇄 · PDF 저장</small></button>
+    </div>
+  </div>
+</section>
+
+<!-- 카드 테스트 -->
+<section id="quiz" class="screen hidden">
+  <div class="quiz-top">
+    <button class="link" id="quitQuiz">← 그만하기</button>
+    <span id="progressText"></span>
+  </div>
+  <div class="bar"><div id="progressBar"></div></div>
+
+  <div id="flashcard" class="flashcard" tabindex="0">
+    <div class="win-bar fc-bar"><span id="fcTitle">카드 테스트</span></div>
+    <button type="button" class="undo-btn hidden" id="undoBtn">↶ 이전</button>
+    <button type="button" id="speakBtn" class="speak-btn" aria-label="발음 듣기">🔊</button>
+    <div class="fc-body">
+      <div id="qWord" class="word"></div>
+      <div id="qMeaning" class="meaning hidden"></div>
+    </div>
+    <div class="fc-foot">
+      <div id="tapHint" class="tap-hint">뜻을 떠올린 뒤 카드를 눌러서 확인하세요</div>
+      <div id="markBtns" class="mark-btns hidden">
+        <button type="button" class="btn mark good" data-mark="good"><span>✅</span>맞았어요</button>
+        <button type="button" class="btn mark save" data-mark="save"><span>⭐</span>헷갈려요</button>
+        <button type="button" class="btn mark bad" data-mark="bad"><span>❌</span>틀렸어요</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 결과 -->
+<section id="result" class="screen hidden">
+  <div id="resultSummary" class="card center">
+    <div class="win-bar"><span>테스트 결과</span></div>
+    <p class="hint" id="totalText"></p>
+    <div class="tally">
+      <div class="t good"><span>✅ 맞음</span><b id="cntGood"></b></div>
+      <div class="t save"><span>⭐ 헷갈림</span><b id="cntSave"></b></div>
+      <div class="t bad"><span>❌ 틀림</span><b id="cntBad"></b></div>
+    </div>
+    <p id="perfectMsg" class="hint hidden">모두 맞혔어요! 🎉</p>
+  </div>
+  <div id="reviewWrap" class="card">
+    <div class="win-bar"><span>다시 볼 단어 <span class="muted" id="reviewCount"></span></span></div>
+    <table class="review-table">
+      <tbody id="reviewList"></tbody>
+    </table>
+  </div>
+  <div id="reviewImgWrap" class="hidden">
+    <p class="save-hint">📌 이미지를 <b>꾹 눌러</b> 저장하세요</p>
+    <img id="reviewImg" alt="테스트 결과와 다시 볼 단어">
+  </div>
+  <div class="actions">
+    <button id="retryReview" class="btn primary">다시 볼 단어만 테스트</button>
+    <button id="goHome" class="btn secondary">처음으로</button>
+  </div>
+</section>
+
+<!-- ⚡ 빠른 선별 / 오답 체크 (quick.js) -->
+<section id="quick" class="screen hidden">
+  <div class="quiz-top">
+    <button class="link" id="quitQuick">← 그만하기</button>
+    <span id="quickProgress"></span>
+  </div>
+  <div class="bar"><div id="quickBar"></div></div>
+  <div class="card quick-card">
+    <div class="win-bar"><span id="quickTitle"></span></div>
+    <p class="hint quick-hint" id="quickHint"></p>
+    <div id="quickGrid" class="quick-grid"></div>
+    <p id="quickCount" class="hint quick-count"></p>
+  </div>
+  <div id="quickDone" class="done-modal hidden">
+    <div class="done-box">
+      <h2 id="quickDoneTitle">🎉 선별 끝!</h2>
+      <p id="quickDoneText"></p>
+      <button type="button" id="quickDoneTest" class="btn primary wide">🃏 카드 테스트하기</button>
+      <button type="button" id="quickDoneHome" class="btn secondary wide">처음으로</button>
+    </div>
+  </div>
+  <div class="quick-nav">
+    <button id="quickPrev" class="btn secondary hidden">← 이전 Day</button>
+    <button id="quickNext" class="btn primary"></button>
+  </div>
+</section>
+
+<!-- 프로필 관리 / 오답 노트 (profile.js 가 채운다) -->
+<section id="profilePage" class="screen hidden"></section>
+<section id="notePage" class="screen hidden"></section>
+
+<!-- 시험지 미리보기 -->
+<section id="sheet" class="hidden">
+  <div class="toolbar">
+    <button class="link" id="sheetBack">← 돌아가기</button>
+    <div class="toolbar-right">
+      <button id="reshuffle" class="btn small secondary">🔀 다시 섞기</button>
+      <button id="printBtn" class="btn small primary">🖨️ 인쇄 / PDF 저장</button>
+    </div>
+    <p class="toolbar-hint">PDF로 저장하려면 인쇄 창에서 대상(프린터)을 <b>“PDF로 저장”</b>으로 바꾸세요.</p>
+  </div>
+  <div id="pages"></div>
+</section>
+
+<script>
+  // 대문 채우기
+  const $L = (id) => document.getElementById(id);
+  $L('round').textContent = CONTEST.round;
+  $L('dateText').textContent = CONTEST.dateText;
+  $L('infoText').textContent = CONTEST.info;
+  const dd = dday();
+  for (const id of ['ddayL', 'ddayD']) { $L(id).textContent = dd; $L(id).classList.toggle('hidden', !dd); }
+  $L('divGrid').innerHTML = Object.entries(DIVS).map(([k, v]) =>
+    `<a class="dbox" href="?d=${k}"><b>${v.name}</b><span>${v.count}</span></a>`).join('');
+  if (NOTICE.landing) { $L('landNoticeText').textContent = NOTICE.landing; $L('landNotice').classList.remove('hidden'); }
+  // 결과 이미지 머리글
+  window.SITE_TITLE = '단어왕 선발대회';
+  window.SITE_SUB = DIV ? `${DIV.name} 카드 테스트` : '카드 테스트';
+  window.SITE_TITLE_FONT = '"Noto Sans KR"';
+  // 부문 화면이면 그 부문 단어장과 기능을 불러온다
+  if (DIV) {
+    $L('divTitle').textContent = DIV.name;
+    $L('fcTitle').textContent = `카드 테스트 · ${DIV.name}`;
+    for (const f of [`words/${D}`, 'app', 'review-image', 'profile', 'quick']) document.write(`<script src="${f}.js?v=${V}"><\/script>`);
+  }
+  document.write(`<script src="update.js?v=${V}"><\/script>`);
+</script>
+</body>
+</html>
