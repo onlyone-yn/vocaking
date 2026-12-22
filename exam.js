@@ -22,7 +22,8 @@ function loadExamples() {
 }
 
 const WORD_IDX = new Map(WORDS.map((w, i) => [w, i]));
-const posOf = (w) => (w[2].match(/^\[([^\]]+)\]/) || [])[1] || '';
+// 품사: 뜻 앞의 [명] [동] … (초등부 엑셀) 또는 예문 파일의 EX_POS (중등부부터, PDF의 n. v. prep. …)
+const posOf = (w) => (typeof EX_POS !== 'undefined' && EX_POS[WORD_IDX.get(w)]) || (w[2].match(/^\[([^\]]+)\]/) || [])[1] || '';
 // 뜻 비교용: 괄호·~·띄어쓰기를 빼고 '/' ',' 로 나눈 낱말들
 function cores(text) {
   return String(text).replace(/\[[^\]]*\]/g, ' ').split(/[\/,;]/)
@@ -72,12 +73,16 @@ const headToks = (w) => w[1].toLowerCase().split(/[^a-z']+/).filter(Boolean);
 function blankHtml(w, en) {
   const parts = exParts(en);
   const head = headToks(w);
-  const hits = (t) => t.toLowerCase().split(/[^a-z']+/).filter(Boolean).some((x) => head.includes(x));
+  const toks = (t) => t.toLowerCase().split(/[^a-z']+/).filter(Boolean);
+  const hits = (t) => toks(t).some((x) => head.includes(x));
+  // whether … or 처럼 표제어에 없는 연결어(or, and …)만 보여 주고, 나머지 강조 부분(gave 등 모양이 바뀐 단어)은 모두 빈칸
+  const COORD = ['or', 'and', 'but', 'nor', 'than', 'as', 'so', 'that'];
+  const keep = (t) => !hits(t) && toks(t).every((x) => COORD.includes(x));
   const bolds = parts.filter((p) => p.bold);
   const someHit = bolds.some((p) => hits(p.t));
   return parts.map((p) => {
     if (!p.bold) return escH(p.t);
-    if (someHit && !hits(p.t)) return `<b class="ex-keep">${escH(p.t)}</b>`;
+    if (someHit && keep(p.t)) return `<b class="ex-keep">${escH(p.t)}</b>`;
     const m = p.t.match(/^(.*?)([.,!?;:]*)$/);
     return `<span class="ex-blank">${'\u00a0'.repeat(10)}</span>${escH(m[2])}`;
   }).join('');
@@ -87,7 +92,7 @@ const boldText = (en) => exParts(en).filter((p) => p.bold).map((p) => p.t.replac
 const plainText = (en) => en.replace(/\*/g, '');
 
 // 전치사·접속사는 빈칸에 다른 보기(that, when 등)도 문법상 들어갈 수 있어서 예문 빈칸에서는 빼고 예문 카드로만 연습한다
-const blankOk = (w) => !/^(전|접|관대)/.test(posOf(w));
+const blankOk = (w) => !/^(전|접|관대|prep|conj)/.test(posOf(w));
 const pickEx = (w) => { const L = EXAMPLES[WORD_IDX.get(w)]; return L[Math.floor(Math.random() * L.length)]; };
 const hasEx = (w) => (EXAMPLES[WORD_IDX.get(w)] || []).length > 0;
 
@@ -118,7 +123,8 @@ function renderExam() {
   $('examKo').classList.remove('hidden');
   // 예문에서 모양이 바뀐 단어(disappeared, by myself 등)는 보기가 기본형이라는 것을 알려 준다
   const changed = boldText(q.en).toLowerCase() !== q.w[1].toLowerCase();
-  $('examAsk').innerHTML = '빈칸에 알맞은 것을 고르세요.' + (changed ? '<small class="ex-note">보기는 기본형이에요. 예문에서는 모양이 바뀔 수 있어요.</small>' : '');
+  const two = (blankHtml(q.w, q.en).match(/ex-blank/g) || []).length > 1; // as ~ as 처럼 빈칸이 두 곳
+  $('examAsk').innerHTML = (two ? '빈칸 두 곳에 함께 들어갈 것을 고르세요.' : '빈칸에 알맞은 것을 고르세요.') + (changed ? '<small class="ex-note">보기는 기본형이에요. 예문에서는 모양이 바뀔 수 있어요.</small>' : '');
   $('examOpts').innerHTML = q.opts.map((o, i) => `<button type="button" class="ex-opt" data-a="${i}"><span class="ex-no">${'①②③④⑤'[i]}</span> ${escH(o[1])}</button>`).join('');
   $('examFeedback').classList.add('hidden');
   $('examNext').classList.add('hidden');
@@ -190,29 +196,49 @@ $('exPeekBtn').addEventListener('click', async (e) => {
 });
 $('exPeek').addEventListener('click', (e) => e.stopPropagation());
 
-/* 🖨️ 예문 빈칸 시험지: 한 장에 15문제 (예문 + 해석 + 보기 5개), 답안지는 번호와 정답 */
+/* 🖨️ 예문 빈칸 시험지: 한 장에 최대 15문제 (예문 + 해석 + 보기 5개), 답안지는 번호와 정답
+   예문이 길어 15문제가 다 안 들어가면, 안 들어가는 문제는 다음 장으로 넘긴다 (실제 높이를 재서 나눔) */
 const EX_PER_PAGE = 15;
 const EX_ANS_PER_PAGE = 100;
-function buildExSheet(words) {
+async function buildExSheet(words, root) {
   const qs = words.filter((w) => hasEx(w) && blankOk(w)).map(makeQuestion);
   if (!qs.length) return null;
   const nums = '①②③④⑤';
-  const pages = chunk(qs.map((q, i) => [i + 1, q]), EX_PER_PAGE);
-  const test = pages.map((items, p) => `<div class="page">
-      ${pageHead('test', qs.length, '예문 빈칸')}
-      <p class="exs-guide">빈칸에 알맞은 것을 고르세요. 보기는 기본형이에요. (예문에서는 모양이 바뀔 수 있어요)</p>
-      <div class="exs-list">${items.map(([n, q]) => `<div class="exs-item">
-        <p class="exs-en"><span class="n">${n}.</span><span>${blankHtml(q.w, q.en)}<span class="exs-ko">${escH(q.ko)}</span></span></p>
-        <div class="exs-opts">${q.opts.map((o, i) => `<span>${nums[i]} ${escH(o[1])}</span>`).join('')}</div>
-      </div>`).join('')}</div>
-      <div class="page-foot">시험지 ${p + 1} / ${pages.length}</div>
-    </div>`).join('');
+  const two = (q) => (blankHtml(q.w, q.en).match(/ex-blank/g) || []).length > 1;
+  const guide = '빈칸에 알맞은 것을 고르세요. 보기는 기본형이에요. (예문에서는 모양이 바뀔 수 있어요)' +
+    (qs.some(two) ? ' 빈칸이 두 곳이면 함께 들어갈 것을 고르세요.' : '');
+  const itemHtml = (n, q) => `<div class="exs-item">
+      <p class="exs-en"><span class="n">${n}.</span><span>${blankHtml(q.w, q.en)}<span class="exs-ko">${escH(q.ko)}</span></span></p>
+      <div class="exs-opts">${q.opts.map((o, i) => `<span>${nums[i]} ${escH(o[1])}</span>`).join('')}</div>
+    </div>`;
+  if (document.fonts && document.fonts.ready) await document.fonts.ready; // 글꼴이 다 읽힌 뒤에 재야 정확하다
+  root.innerHTML = '';
+  const pages = [];
+  let page, list, cnt;
+  const newPage = () => {
+    page = document.createElement('div');
+    page.className = 'page';
+    page.innerHTML = `${pageHead('test', qs.length, '예문 빈칸')}<p class="exs-guide">${guide}</p><div class="exs-list"></div><div class="page-foot">시험지 0 / 0</div>`; // 쪽 번호 자리까지 넣고 재야 정확하다
+    root.append(page);
+    list = page.querySelector('.exs-list');
+    cnt = 0;
+    pages.push(page);
+  };
+  const fits = () => list.lastElementChild.getBoundingClientRect().bottom <= page.querySelector('.page-foot').getBoundingClientRect().top - 8;
+  newPage();
+  qs.forEach((q, i) => {
+    if (cnt >= EX_PER_PAGE) newPage();
+    list.insertAdjacentHTML('beforeend', itemHtml(i + 1, q));
+    cnt++;
+    if (cnt > 1 && !fits()) { const el = list.lastElementChild; newPage(); list.append(el); cnt = 1; }
+  });
+  pages.forEach((pg, i) => { pg.querySelector('.page-foot').textContent = `시험지 ${i + 1} / ${pages.length}`; });
   const blank = pages.length % 2 ? '<div class="page blank-page"><p>양면 인쇄용 빈 페이지</p></div>' : '';
   const ansPages = chunk(qs.map((q, i) => [i + 1, q]), EX_ANS_PER_PAGE);
-  const answers = ansPages.map((items, p) => `<div class="page">
+  root.insertAdjacentHTML('beforeend', blank + ansPages.map((items, p) => `<div class="page">
       ${pageHead('answer', qs.length, '예문 빈칸 답안지')}
       <div class="exs-ans">${items.map(([n, q]) => `<div><span class="n">${n}.</span><b>${nums[q.opts.indexOf(q.w)]}</b> ${escH(q.w[1])}</div>`).join('')}</div>
       <div class="page-foot">답안지 ${p + 1} / ${ansPages.length}</div>
-    </div>`).join('');
-  return { html: test + blank + answers, skipped: words.length - qs.length };
+    </div>`).join(''));
+  return { skipped: words.length - qs.length };
 }

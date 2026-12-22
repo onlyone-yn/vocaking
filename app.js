@@ -376,9 +376,8 @@ async function makeSheet() {
     // 다른 브라우저로 넘어와 바로 여는 경우: exam.js 가 아직 안 읽혔으면 기다린다
     if (typeof loadExamples === 'undefined') await new Promise((r) => document.addEventListener('DOMContentLoaded', r, { once: true }));
     try { await loadExamples(); } catch (e) { alert('예문을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'); sheetKind = 'word'; return makeSheet(); }
-    const r = buildExSheet(words);
+    const r = await buildExSheet(words, $('pages'));
     if (!r) { alert('고른 단어가 전치사·접속사뿐이라 예문 빈칸 시험지를 만들 수 없어요.\n(빈칸에 답이 여러 개가 될 수 있어서 빼고 있어요)'); sheetKind = 'word'; return makeSheet(); }
-    $('pages').innerHTML = r.html;
     if (r.skipped) {
       $('sheetNote').textContent = `전치사·접속사 ${r.skipped}개는 빠졌어요. (빈칸에 답이 여러 개가 될 수 있어서)`;
       $('sheetNote').classList.remove('hidden');
