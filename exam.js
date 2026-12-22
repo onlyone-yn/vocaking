@@ -1,7 +1,7 @@
-/* 📖 예문 테스트: 예문 단어장의 문장으로 자동 출제, 바로 채점
-   - 유형 1 뜻 O/X: 예문 속 강조 단어의 뜻이 맞는지 (맞는 뜻 또는 다른 단어의 뜻이 나온다)
-   - 유형 2 빈칸 5지선다: 예문의 강조 단어 자리가 빈칸, 해석을 보고 고른다
-   - 고른 범위에서 단어마다 예문 하나씩. 맞으면 ✅, 틀리면 ❌ (오답 노트에 들어감)
+/* 예문 테스트 두 가지 (예문 단어장의 문장으로 출제)
+   - 📖 예문 카드: 카드 테스트와 같은 화면. 예문 속 강조 단어의 뜻을 떠올리고, 카드를 눌러 확인한 뒤 ✅⭐❌ (해석 없음)
+   - ✏️ 빈칸 선택: 예문의 강조 단어 자리가 빈칸, 해석을 보고 5개 중에 고른다 (자동 채점, 틀리면 ❌)
+   - 단어마다 예문이 여러 개면 문제를 낼 때마다 그중 하나를 무작위로 고른다
    - 예문 데이터(words/부문-ex.js)는 이 버튼을 누를 때만 불러온다 → 평소에는 가볍다
    - 오답 보기는 같은 Day의 다른 단어에서 고르고, 뜻이 같은 단어(under/below 등)는 빼서 정답이 두 개가 되지 않게 한다 */
 
@@ -79,33 +79,21 @@ const boldHtml = (en) => exParts(en).map((p) => (p.bold ? `<b class="ex-hl">${es
 const boldText = (en) => exParts(en).filter((p) => p.bold).map((p) => p.t.replace(/[.,!?;:]+$/, '')).join(' … ');
 const plainText = (en) => en.replace(/\*/g, '');
 
+// 전치사·접속사는 빈칸에 다른 보기(that, when 등)도 문법상 들어갈 수 있어서 빈칸 선택에서는 빼고 예문 카드로만 연습한다
+const blankOk = (w) => !/^(전|접|관대)/.test(posOf(w));
+const pickEx = (w) => { const L = EXAMPLES[WORD_IDX.get(w)]; return L[Math.floor(Math.random() * L.length)]; };
+const hasEx = (w) => (EXAMPLES[WORD_IDX.get(w)] || []).length > 0;
+
 function makeQuestion(w) {
-  const list = EXAMPLES[WORD_IDX.get(w)];
-  const e = list[Math.floor(Math.random() * list.length)];
-  const [mean, en, ko] = e;
-  // 전치사·접속사는 빈칸에 다른 보기(that, when 등)도 문법상 들어갈 수 있어서 뜻 O/X로만 낸다
-  const oxOnly = /^(전|접|관대)/.test(posOf(w));
-  if (oxOnly || Math.random() < 0.5) {
-    // 뜻 O/X: 반은 맞는 뜻, 반은 다른 단어의 뜻
-    const truth = Math.random() < 0.5;
-    let shown = mean;
-    if (!truth) {
-      const d = distractors(w, 1)[0];
-      if (!d) return { type: 'ox', w, mean, en, ko, shown: mean, truth: true };
-      const dl = EXAMPLES[WORD_IDX.get(d)];
-      shown = dl[Math.floor(Math.random() * dl.length)][0];
-    }
-    return { type: 'ox', w, mean, en, ko, shown, truth };
-  }
-  const opts = shuffle([w, ...distractors(w, 4)]);
-  return { type: 'blank', w, mean, en, ko, opts };
+  const [mean, en, ko] = pickEx(w);
+  return { w, mean, en, ko, opts: shuffle([w, ...distractors(w, 4)]) };
 }
 
 async function startExam(words, from) {
   if (!me()) { renderProfilePage(); return; }
   try { await loadExamples(); } catch (e) { alert('예문을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'); return; }
-  const usable = words.filter((w) => (EXAMPLES[WORD_IDX.get(w)] || []).length);
-  if (!usable.length) { alert('이 범위에는 예문이 없어요.'); return; }
+  const usable = words.filter((w) => hasEx(w) && blankOk(w));
+  if (!usable.length) { alert('고른 범위가 전치사·접속사뿐이에요.\n이 단어들은 빈칸에 답이 여러 개가 될 수 있어서\n📖 예문 카드로 연습해 주세요.'); return; }
   ex = { qs: usable.map(makeQuestion), i: 0, marks: [], answered: false, from: from || 'home' };
   show('exam');
   renderExam();
@@ -116,19 +104,10 @@ function renderExam() {
   ex.answered = false;
   $('examProgress').textContent = `${ex.i + 1} / ${n}`;
   $('examBar').style.width = (ex.i / n) * 100 + '%';
-  $('examType').textContent = q.type === 'ox' ? '뜻 O / X' : '빈칸 고르기';
-  $('examSentence').innerHTML = q.type === 'ox' ? boldHtml(q.en) : blankHtml(q.w, q.en);
+  $('examSentence').innerHTML = blankHtml(q.w, q.en);
   $('examKo').textContent = q.ko;
-  $('examKo').classList.toggle('hidden', q.type === 'ox'); // O/X는 해석이 답이 되므로 채점 뒤에 보여 준다
-  if (q.type === 'ox') {
-    $('examAsk').innerHTML = `여기서 <b class="ex-hl">${escH(boldText(q.en))}</b>의 뜻이<br>「<b>${escH(q.shown)}</b>」 맞나요?`;
-    $('examOpts').className = 'ex-opts ox';
-    $('examOpts').innerHTML = '<button type="button" class="ex-opt" data-a="o">⭕ 맞아요</button><button type="button" class="ex-opt" data-a="x">❌ 아니에요</button>';
-  } else {
-    $('examAsk').textContent = '빈칸에 알맞은 것을 고르세요.';
-    $('examOpts').className = 'ex-opts five';
-    $('examOpts').innerHTML = q.opts.map((o, i) => `<button type="button" class="ex-opt" data-a="${i}"><span class="ex-no">${'①②③④⑤'[i]}</span> ${escH(o[1])}</button>`).join('');
-  }
+  $('examAsk').textContent = '빈칸에 알맞은 것을 고르세요.';
+  $('examOpts').innerHTML = q.opts.map((o, i) => `<button type="button" class="ex-opt" data-a="${i}"><span class="ex-no">${'①②③④⑤'[i]}</span> ${escH(o[1])}</button>`).join('');
   $('examFeedback').classList.add('hidden');
   $('examNext').classList.add('hidden');
 }
@@ -138,20 +117,13 @@ function answerExam(a) {
   ex.answered = true;
   const q = ex.qs[ex.i];
   const btns = [...$('examOpts').querySelectorAll('.ex-opt')];
-  let right;
-  if (q.type === 'ox') {
-    right = (a === 'o') === q.truth;
-    btns.forEach((b) => b.classList.add(b.dataset.a === (q.truth ? 'o' : 'x') ? 'right' : b.dataset.a === a ? 'wrong' : 'dim'));
-  } else {
-    const ans = q.opts.indexOf(q.w);
-    right = +a === ans;
-    btns.forEach((b, i) => b.classList.add(i === ans ? 'right' : String(i) === a ? 'wrong' : 'dim'));
-    $('examSentence').innerHTML = boldHtml(q.en); // 정답을 넣은 문장으로
-  }
+  const ans = q.opts.indexOf(q.w);
+  const right = +a === ans;
+  btns.forEach((b, i) => b.classList.add(i === ans ? 'right' : String(i) === a ? 'wrong' : 'dim'));
+  $('examSentence').innerHTML = boldHtml(q.en); // 정답을 넣은 문장으로
   const kind = right ? 'good' : 'bad';
   pfMark(q.w, kind, true); // 오답 노트·Day별 암기율 기록 (이어 풀기 기록은 건드리지 않음)
   ex.marks.push({ word: q.w, kind });
-  $('examKo').classList.remove('hidden');
   $('examFeedback').innerHTML = `<p class="ex-res ${right ? 'ok' : 'no'}">${right ? '⭕ 정답!' : '❌ 오답'}</p>
     <p class="ex-mean"><b>${escH(q.w[1])}</b> <span class="say ex-say" data-say="${escH(plainText(q.en))}">🔊</span><br>이 예문에서: ${escH(q.mean)}</p>`;
   $('examFeedback').classList.remove('hidden');
@@ -163,7 +135,7 @@ function answerExam(a) {
 function finishExam() {
   // 결과 화면은 카드 테스트와 같은 것을 쓴다
   quiz = { words: ex.qs.map((q) => q.w), marks: ex.marks, from: 'exam', i: ex.marks.length };
-  window.SITE_SUB = `${DIV.name} 예문 테스트`;
+  window.SITE_SUB = `${DIV.name} 빈칸 선택`;
   showResult();
 }
 
@@ -177,3 +149,17 @@ $('quitExam').addEventListener('click', () => {
   if (confirm('예문 테스트를 그만하고 지금까지 결과를 볼까요?')) finishExam();
 });
 $('startExam').addEventListener('click', () => { if (needWords()) startExam(shuffle(pool()).slice(0, wantedCount())); });
+$('startExCard').addEventListener('click', () => { if (needWords()) startExCard(shuffle(pool()).slice(0, wantedCount())); });
+
+/* 📖 예문 카드: 카드 테스트 화면(app.js)을 그대로 쓰고 quiz.ex 에 단어마다 고른 예문을 담는다
+   이어 풀기 기록은 쓰지 않는다 (카드 테스트를 풀다 멈춘 기록이 있어도 그대로 둔다) */
+async function startExCard(words, from) {
+  if (!me()) { renderProfilePage(); return; }
+  try { await loadExamples(); } catch (e) { alert('예문을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'); return; }
+  words = words.filter(hasEx);
+  if (!words.length) { alert('이 범위에는 예문이 없어요.'); return; }
+  quiz = { words, ex: words.map(pickEx), i: 0, marks: [], revealed: false, from: from || 'home' };
+  window.SITE_SUB = `${DIV.name} 예문 카드`;
+  show('quiz');
+  renderCard();
+}

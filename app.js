@@ -164,8 +164,16 @@ function renderCard() {
   quiz.revealed = false;
   $('progressText').textContent = `${quiz.i + 1} / ${total}`;
   $('progressBar').style.width = (quiz.i / total) * 100 + '%';
-  $('qWord').textContent = w[1];
-  $('qMeaning').textContent = w[2];
+  $('flashcard').classList.toggle('ex-mode', !!quiz.ex);
+  $('fcTitle').textContent = quiz.ex ? '예문 카드' : '카드 테스트';
+  if (quiz.ex) { // 📖 예문 카드 (exam.js): 앞면 = 예문 + 질문, 뒷면 = 뜻 + 해석
+    const [mean, en, ko] = quiz.ex[quiz.i];
+    $('qWord').innerHTML = `<p class="ex-sentence">${boldHtml(en)}</p><p class="ex-q">여기서 <b class="ex-hl">${escH(boldText(en))}</b>의 뜻은?</p>`;
+    $('qMeaning').innerHTML = `<span class="ex-ans">${escH(mean)}</span><span class="ex-ko">${escH(ko)}</span>`;
+  } else {
+    $('qWord').textContent = w[1];
+    $('qMeaning').textContent = w[2];
+  }
   $('qMeaning').classList.add('hidden');
   $('tapHint').classList.remove('hidden');
   $('flashcard').classList.remove('revealed');
@@ -186,7 +194,7 @@ function reveal() {
 function undoMark() {
   if (!quiz || !quiz.marks.length) return;
   const m = quiz.marks.pop();
-  pfUnmark(m.word, m.kind, m.prevOk);
+  pfUnmark(m.word, m.kind, m.prevOk, !!quiz.ex);
   quiz.i--;
   renderCard();
   reveal();
@@ -196,7 +204,7 @@ function undoMark() {
 function mark(kind) {
   if (!quiz.revealed) return;
   if (Date.now() - (quiz.revealedAt || 0) < 350) return; // 카드를 누르자마자(0.35초 안) 버튼이 눌린 건 무시
-  const prevOk = pfMark(quiz.words[quiz.i], kind); // 프로필 기록: 오답 노트, Day별 진도, 이어서 풀기
+  const prevOk = pfMark(quiz.words[quiz.i], kind, !!quiz.ex); // 프로필 기록: 오답 노트, Day별 진도, 이어서 풀기
   quiz.marks.push({ word: quiz.words[quiz.i], kind, prevOk });
   quiz.i++;
   if (quiz.i >= quiz.words.length) showResult();
@@ -204,7 +212,7 @@ function mark(kind) {
 }
 
 $('flashcard').addEventListener('click', reveal);
-$('speakBtn').addEventListener('click', (e) => { e.stopPropagation(); speak(quiz.words[quiz.i][1]); });
+$('speakBtn').addEventListener('click', (e) => { e.stopPropagation(); speak(quiz.ex ? quiz.ex[quiz.i][1].replace(/\*/g, '') : quiz.words[quiz.i][1]); });
 $('undoBtn').addEventListener('click', (e) => { e.stopPropagation(); undoMark(); });
 document.querySelectorAll('.mark').forEach((b) =>
   b.addEventListener('click', (e) => { e.stopPropagation(); mark(b.dataset.mark); })
@@ -220,7 +228,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 $('quitQuiz').addEventListener('click', () => {
-  if (!quiz.marks.length) { pfFinish(); quizBack(); return; }
+  if (!quiz.marks.length) { if (!quiz.ex) pfFinish(); quizBack(); return; }
   if (confirm('테스트를 그만하고 지금까지 결과를 볼까요?')) showResult();
 });
 
@@ -228,7 +236,7 @@ const TAG = { bad: '❌', save: '⭐' };
 
 function showResult() {
   $('goHome').textContent = quiz.from === 'note' ? '오답 노트로' : '처음으로';
-  if (quiz.from === 'exam') renderProfileCard(); // 예문 테스트는 이어 풀기 기록과 상관없음
+  if (quiz.from === 'exam' || quiz.ex) renderProfileCard(); // 예문 테스트는 이어 풀기 기록과 상관없음
   else pfFinish(); // 다 풀었으니 이어서 풀기 기록은 지운다
   if (quiz.marks.length === quiz.words.length) pfCompleted(); // 끝까지 다 풀었을 때만 오늘 공부한 날로 기록
   const total = quiz.marks.length;
@@ -272,7 +280,8 @@ function needWords() {
 }
 $('startTest').addEventListener('click', () => { if (needWords()) startQuiz(shuffle(pool()).slice(0, wantedCount())); });
 $('retryReview').addEventListener('click', () => {
-  if (quiz.from === 'exam') startExam(shuffle(quiz.review)); // 예문 테스트에서 틀린 단어 → 예문 테스트로 다시
+  if (quiz.ex) startExCard(shuffle(quiz.review), quiz.from); // 예문 카드 → 예문 카드로 다시
+  else if (quiz.from === 'exam') startExam(shuffle(quiz.review)); // 빈칸 선택 → 빈칸 선택으로 다시
   else startQuiz(shuffle(quiz.review), quiz.from);
 });
 function quizBack() { if (quiz && quiz.from === 'note' && me()) renderNotePage(false); else show('home'); }

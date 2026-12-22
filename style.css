@@ -858,3 +858,11 @@ select, input[type=number] { border-color: #bbb; }
 #exam .quick-nav .btn { width: 100%; }
 #exam { padding-bottom: 8px; }
 .ex-card { margin-bottom: 4px; }
+.exam-actions { margin-top: 12px; }
+/* 📖 예문 카드 (카드 테스트 화면) */
+.flashcard.ex-mode .word { font-size: 21px; font-weight: 500; line-height: 1.6; text-align: left; }
+.flashcard.ex-mode .ex-sentence { margin: 0; font-size: 21px; }
+.flashcard.ex-mode .ex-q { margin: 14px 0 0; font-size: 15.5px; color: #333; font-weight: 500; }
+.flashcard.ex-mode .meaning { text-align: left; }
+.ex-ans { display: block; font-size: 22px; font-weight: 900; color: #111; }
+.flashcard.ex-mode .ex-ko { display: block; margin-top: 6px; font-size: 14.5px; font-weight: 500; }

@@ -134,7 +134,7 @@ function pfMark(word, kind, noSession) { // noSession: 예문 테스트처럼 �
   return prev;
 }
 // 카드 테스트에서 방금 누른 표시를 되돌린다: 암기율 기록, 오답 노트, 이어서 풀기 기록을 원래대로
-function pfUnmark(word, kind, prev) {
+function pfUnmark(word, kind, prev, noSession) {
   const p = me();
   if (!p) return;
   const k = wkey(word);
@@ -147,7 +147,7 @@ function pfUnmark(word, kind, prev) {
     x[kind] = Math.max(0, x[kind] - 1);
     if (!x.bad && !x.save) delete p.note[k];
   }
-  if (p.session && p.session.marks.length) p.session.marks.pop();
+  if (p.session && p.session.marks.length && !noSession) p.session.marks.pop();
   pfSave();
 }
 function pfFinish() {
