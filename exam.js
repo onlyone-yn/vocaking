@@ -185,8 +185,8 @@ $('exPeekBtn').addEventListener('click', async (e) => {
 });
 $('exPeek').addEventListener('click', (e) => e.stopPropagation());
 
-/* 🖨️ 예문 빈칸 시험지: 한 장에 10문제 (예문 + 해석 + 보기 5개), 답안지는 번호와 정답 */
-const EX_PER_PAGE = 10;
+/* 🖨️ 예문 빈칸 시험지: 한 장에 15문제 (예문 + 해석 + 보기 5개), 답안지는 번호와 정답 */
+const EX_PER_PAGE = 15;
 const EX_ANS_PER_PAGE = 100;
 function buildExSheet(words) {
   const qs = words.filter((w) => hasEx(w) && blankOk(w)).map(makeQuestion);
