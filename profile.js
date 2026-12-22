@@ -472,6 +472,7 @@ function renderNotePage(fresh) {
             <button type="button" class="step-btn" data-nc="10">+10</button>
           </div>
           <div class="presets">
+            <button type="button" class="chip" data-ncs="20">20</button>
             <button type="button" class="chip" data-ncs="50">50</button>
             <button type="button" class="chip" data-ncs="100">100</button>
             <button type="button" class="chip" data-ncs="all">전체</button>

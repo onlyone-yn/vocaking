@@ -942,3 +942,14 @@ select, input[type=number] { border-color: #bbb; }
 .exs-opts { margin-top: 1.8mm; } /* 예문과 보기 사이 살짝 띄움 */
 .note-count-h { margin: 16px 0 8px; font-size: 15px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .note-count-h .pool-inline { font-size: 14px; }
+/* 문제 개수: 20/50/100/전체 4개가 작은 폰에서도 한 줄에 들어가게 */
+.count-row .chip { padding: 6px 7px; white-space: nowrap; flex: none; }
+.count-row .stepper { flex: none; }
+@media (max-width: 380px) {
+  .count-row { gap: 4px; }
+  .count-row .step-btn { width: 38px; padding: 7px 3px; }
+  .count-row input[type=number] { width: 44px; }
+  .count-row .presets { gap: 3px; }
+  .count-row .chip { padding: 6px 6px; }
+}
+@media (max-width: 340px) { .count-row { flex-wrap: wrap; row-gap: 6px; } }
