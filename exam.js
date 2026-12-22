@@ -34,7 +34,11 @@ function coresOf(w) {
   }
   return CORES.get(w);
 }
-const sameMeaning = (a, b) => { const B = coresOf(b); return [...coresOf(a)].some((c) => B.has(c)); };
+// 뜻이 같거나 한쪽이 다른 쪽을 품으면(필요한 ⊂ 꼭필요한) 같은 뜻으로 본다 → 오답 보기에서 뺀다
+const sameMeaning = (a, b) => {
+  const B = [...coresOf(b)];
+  return [...coresOf(a)].some((c) => B.some((d) => c === d || (c.length > 1 && d.length > 1 && (c.includes(d) || d.includes(c)))));
+};
 
 // 오답 보기 후보: 같은 Day → (모자라면) 전체에서, 같은 품사 먼저. 철자가 같거나 뜻이 겹치는 단어는 뺀다
 function distractors(w, n) {
@@ -106,7 +110,10 @@ function renderExam() {
   $('examBar').style.width = (ex.i / n) * 100 + '%';
   $('examSentence').innerHTML = blankHtml(q.w, q.en);
   $('examKo').textContent = q.ko;
-  $('examAsk').textContent = '빈칸에 알맞은 것을 고르세요.';
+  $('examKo').classList.remove('hidden');
+  // 예문에서 모양이 바뀐 단어(disappeared, by myself 등)는 보기가 기본형이라는 것을 알려 준다
+  const changed = boldText(q.en).toLowerCase() !== q.w[1].toLowerCase();
+  $('examAsk').innerHTML = '빈칸에 알맞은 것을 고르세요.' + (changed ? '<small class="ex-note">보기는 기본형이에요. 예문에서는 모양이 바뀔 수 있어요.</small>' : '');
   $('examOpts').innerHTML = q.opts.map((o, i) => `<button type="button" class="ex-opt" data-a="${i}"><span class="ex-no">${'①②③④⑤'[i]}</span> ${escH(o[1])}</button>`).join('');
   $('examFeedback').classList.add('hidden');
   $('examNext').classList.add('hidden');

@@ -879,3 +879,4 @@ select, input[type=number] { border-color: #bbb; }
 #rangeCard .stack-btn, #rangeCard .exam-actions { margin-top: 10px; }
 .exam-actions { gap: 10px; }
 #rangeCard .btn.primary { border: 2px solid #111; } /* 모든 버튼 높이 같게 */
+.ex-note { display: block; margin-top: 2px; font-size: 12.5px; color: #888; }
