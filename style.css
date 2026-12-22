@@ -937,3 +937,5 @@ select, input[type=number] { border-color: #bbb; }
 .exs-item { padding: 1.6mm 0 1.7mm; }
 .exs-item { padding: 2.3mm 0 2.4mm; } .exs-ko { font-size: 8.8pt; }
 .exs-item { padding: 1.9mm 0 2mm; }
+/* 해석은 예문 바로 뒤에 두 칸 띄고 이어서 */
+.exs-en .exs-ko { display: inline; margin: 0 0 0 1.3em; font-size: 8.8pt; color: #555; white-space: normal; }

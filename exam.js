@@ -197,8 +197,7 @@ function buildExSheet(words) {
       ${pageHead('test', qs.length, '예문 빈칸')}
       <p class="exs-guide">빈칸에 알맞은 것을 고르세요. 보기는 기본형이에요. (예문에서는 모양이 바뀔 수 있어요)</p>
       <div class="exs-list">${items.map(([n, q]) => `<div class="exs-item">
-        <div class="exs-row"><p class="exs-en"><span class="n">${n}.</span><span>${blankHtml(q.w, q.en)}</span></p>
-        <p class="exs-ko">${escH(q.ko)}</p></div>
+        <p class="exs-en"><span class="n">${n}.</span><span>${blankHtml(q.w, q.en)}<span class="exs-ko">${escH(q.ko)}</span></span></p>
         <div class="exs-opts">${q.opts.map((o, i) => `<span>${nums[i]} ${escH(o[1])}</span>`).join('')}</div>
       </div>`).join('')}</div>
       <div class="page-foot">시험지 ${p + 1} / ${pages.length}</div>
