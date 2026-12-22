@@ -695,7 +695,7 @@ body { background: var(--black); color: var(--text); }
 .div-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .dbox { display: block; background: var(--bg-mid); border-radius: 6px; overflow: hidden; text-align: center; text-decoration: none; color: #111; padding-bottom: 12px; }
 .dbox b { display: block; background: #111; color: #fff; padding: 9px 0; margin-bottom: 9px; font-size: 17px; font-weight: 800; }
-.dbox span { font-size: 15px; font-weight: 600; color: #444; letter-spacing: .02em; }
+.dbox span { font-size: 17px; font-weight: 700; }
 .dbox:active { transform: translateY(1px); background: #d6d6d6; }
 .notice-line { margin: 0; font-weight: 700; font-size: 15px; line-height: 1.5; white-space: pre-line; }
 
