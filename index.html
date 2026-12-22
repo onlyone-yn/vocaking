@@ -13,7 +13,7 @@
   /* ================= 여기만 고치면 되는 설정 =================
      V: 수정할 때마다 바꾸는 버전 번호 (학생 폰이 새 버전을 받게)
      대회 정보, 공지(대문 / 부문별) */
-  const V = '20261222f';
+  const V = '20261222g';
   const CONTEST = {
     round: '제 4 회',
     start: '2027-02-22', end: '2027-02-23',   // D-day 계산용
@@ -44,9 +44,11 @@
   document.title = DIV ? `단어왕 ${DIV.name}` : '단어왕 선발대회';
   // 대회까지 남은 날 (한국 날짜 기준)
   function dday() {
-    const today = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
-    today.setHours(0, 0, 0, 0);
-    const s = new Date(CONTEST.start + 'T00:00:00'), e = new Date(CONTEST.end + 'T00:00:00');
+    // 한국 시간 기준 오늘 날짜 (아이폰·안드로이드 모두 같은 계산이 되게 숫자로만)
+    const k = new Date(Date.now() + 9 * 3600e3);
+    const today = Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate());
+    const day = (t) => { const [y, m, d] = t.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+    const s = day(CONTEST.start), e = day(CONTEST.end);
     const n = Math.round((s - today) / 864e5);
     if (n > 0) return 'D-' + n;
     if (today <= e) return 'D-DAY';
