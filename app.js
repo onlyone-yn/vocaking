@@ -38,7 +38,7 @@ function shuffle(arr) {
 function show(id) {
   // 프로필 필수: 프로필 없이 첫 화면으로 가려 하면 프로필 만들기 화면으로 (profile.js)
   if (id === 'home' && typeof me === 'function' && !me()) { renderProfilePage(); return; }
-  ['home', 'quiz', 'result', 'sheet', 'profilePage', 'notePage', 'quick'].forEach((s) => $(s).classList.toggle('hidden', s !== id));
+  ['home', 'quiz', 'result', 'sheet', 'profilePage', 'notePage', 'quick', 'exam'].forEach((s) => $(s).classList.toggle('hidden', s !== id));
   window.scrollTo(0, 0);
 }
 
@@ -151,6 +151,7 @@ function startQuiz(words, from) {
   if (!words.length) return;
   if (!pfBeforeStart()) return; // 이어 풀던 테스트가 있으면 확인 (profile.js)
   quiz = { words, i: 0, marks: [], revealed: false, from: from || 'home' };
+  window.SITE_SUB = `${DIV.name} 카드 테스트`; // 결과 이미지 부제목
   pfStart(quiz);
   show('quiz');
   renderCard();
@@ -227,7 +228,8 @@ const TAG = { bad: '❌', save: '⭐' };
 
 function showResult() {
   $('goHome').textContent = quiz.from === 'note' ? '오답 노트로' : '처음으로';
-  pfFinish(); // 다 풀었으니 이어서 풀기 기록은 지운다
+  if (quiz.from === 'exam') renderProfileCard(); // 예문 테스트는 이어 풀기 기록과 상관없음
+  else pfFinish(); // 다 풀었으니 이어서 풀기 기록은 지운다
   if (quiz.marks.length === quiz.words.length) pfCompleted(); // 끝까지 다 풀었을 때만 오늘 공부한 날로 기록
   const total = quiz.marks.length;
   const n = (k) => quiz.marks.filter((m) => m.kind === k).length;
@@ -269,7 +271,10 @@ function needWords() {
   return false;
 }
 $('startTest').addEventListener('click', () => { if (needWords()) startQuiz(shuffle(pool()).slice(0, wantedCount())); });
-$('retryReview').addEventListener('click', () => startQuiz(shuffle(quiz.review), quiz.from));
+$('retryReview').addEventListener('click', () => {
+  if (quiz.from === 'exam') startExam(shuffle(quiz.review)); // 예문 테스트에서 틀린 단어 → 예문 테스트로 다시
+  else startQuiz(shuffle(quiz.review), quiz.from);
+});
 function quizBack() { if (quiz && quiz.from === 'note' && me()) renderNotePage(false); else show('home'); }
 $('goHome').addEventListener('click', quizBack);
 // 결과를 이미지로 그려서 결과 화면에 바로 보여준다 (꾹 눌러 저장)

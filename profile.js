@@ -109,7 +109,7 @@ function noteMiss(p, k, kind) {
 }
 const noteSnap = (p, k) => (p.note[k] ? { ...p.note[k] } : null); // 되돌리기용
 
-function pfMark(word, kind) {
+function pfMark(word, kind, noSession) { // noSession: 예문 테스트처럼 이어 풀기와 상관없는 기록
   const p = me();
   if (!p) return;
   const k = wkey(word);
@@ -129,7 +129,7 @@ function pfMark(word, kind) {
     p.note[k].okDay = dayKey(Date.now());
   }
   // 이어서 풀기
-  if (p.session) p.session.marks.push([k, kind]);
+  if (p.session && !noSession) p.session.marks.push([k, kind]);
   pfSave();
   return prev;
 }
