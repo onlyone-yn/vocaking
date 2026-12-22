@@ -151,7 +151,7 @@ $('quitExam').addEventListener('click', () => {
 $('startExam').addEventListener('click', () => { if (needWords()) startExam(shuffle(pool()).slice(0, wantedCount())); });
 $('startExCard').addEventListener('click', () => { if (needWords()) startExCard(shuffle(pool()).slice(0, wantedCount())); });
 
-/* 📖 예문 카드: 카드 테스트 화면(app.js)을 그대로 쓰고 quiz.ex 에 단어마다 고른 예문을 담는다
+/* 💭 예문 카드: 카드 테스트 화면(app.js)을 그대로 쓰고 quiz.ex 에 단어마다 고른 예문을 담는다
    이어 풀기 기록은 쓰지 않는다 (카드 테스트를 풀다 멈춘 기록이 있어도 그대로 둔다) */
 async function startExCard(words, from) {
   if (!me()) { renderProfilePage(); return; }

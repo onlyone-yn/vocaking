@@ -872,3 +872,10 @@ select, input[type=number] { border-color: #bbb; }
 .btn.sheet-btn:hover { background: #c4c4c4; }
 .flashcard.ex-mode .ex-q { margin-top: 30px; }
 .exam-actions { grid-template-columns: 1fr; gap: 12px; }
+/* 단어 테스트 버튼 5개: '내 오답 노트' 칸과 같은 글씨 크기로 조금 작게 */
+#rangeCard .quick-btn, #rangeCard .sub-btn { padding: 11px 14px; font-size: 16px; gap: 1px; }
+#rangeCard .quick-btn small, #rangeCard .sub-btn small { font-size: 12px; }
+#rangeCard .quick-btn { margin-bottom: 0; }
+#rangeCard .stack-btn, #rangeCard .exam-actions { margin-top: 10px; }
+.exam-actions { gap: 10px; }
+#rangeCard .btn.primary { border: 2px solid #111; } /* 모든 버튼 높이 같게 */
