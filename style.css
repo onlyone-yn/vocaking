@@ -929,3 +929,11 @@ select, input[type=number] { border-color: #bbb; }
 /* 예문 빈칸 시험지: 쪽 번호를 종이 맨 아래에 고정해서 문제 칸을 조금 더 쓴다 */
 .page { position: relative; }
 .exs-list ~ .page-foot { position: absolute; left: 0; right: 0; bottom: 5mm; margin: 0; }
+/* 예문 빈칸 시험지: 해석을 예문 오른쪽에 (줄이 줄어든 만큼 글씨를 다시 키움) */
+.exs-row { display: grid; grid-template-columns: 1fr 62mm; column-gap: 4mm; align-items: baseline; }
+.exs-en { font-size: 10.5pt; line-height: 1.35; }
+.exs-ko { margin: 0; font-size: 8.5pt; line-height: 1.35; color: #555; }
+.exs-opts { margin-top: .8mm; font-size: 9.5pt; }
+.exs-item { padding: 1.6mm 0 1.7mm; }
+.exs-item { padding: 2.3mm 0 2.4mm; } .exs-ko { font-size: 8.8pt; }
+.exs-item { padding: 1.9mm 0 2mm; }
