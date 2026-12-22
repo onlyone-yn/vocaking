@@ -97,8 +97,9 @@ async function startExam(words, from) {
   if (!me()) { renderProfilePage(); return; }
   try { await loadExamples(); } catch (e) { alert('예문을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'); return; }
   const usable = words.filter((w) => hasEx(w) && blankOk(w));
-  if (!usable.length) { alert('고른 범위가 전치사·접속사뿐이에요.\n이 단어들은 빈칸에 답이 여러 개가 될 수 있어서\n📖 예문 카드로 연습해 주세요.'); return; }
+  if (!usable.length) { alert('고른 범위가 전치사·접속사뿐이에요.\n이 단어들은 빈칸에 답이 여러 개가 될 수 있어서\n💭 예문 카드로 연습해 주세요.'); return; }
   ex = { qs: usable.map(makeQuestion), i: 0, marks: [], answered: false, from: from || 'home' };
+  quiz = { words: [], marks: [], from: ex.from, blank: true }; // 그만하기 → 시작한 화면으로 (quizBack)
   show('exam');
   renderExam();
 }
@@ -141,7 +142,7 @@ function answerExam(a) {
 
 function finishExam() {
   // 결과 화면은 카드 테스트와 같은 것을 쓴다
-  quiz = { words: ex.qs.map((q) => q.w), marks: ex.marks, from: 'exam', i: ex.marks.length };
+  quiz = { words: ex.qs.map((q) => q.w), marks: ex.marks, from: ex.from, blank: true, i: ex.marks.length };
   window.SITE_SUB = `${DIV.name} 예문 빈칸`;
   showResult();
 }
@@ -152,7 +153,7 @@ $('examNext').addEventListener('click', () => {
   if (ex.i < ex.qs.length - 1) { ex.i++; renderExam(); window.scrollTo(0, 0); } else finishExam();
 });
 $('quitExam').addEventListener('click', () => {
-  if (!ex.marks.length) { show('home'); return; }
+  if (!ex.marks.length) { quizBack(); return; }
   if (confirm('예문 테스트를 그만하고 지금까지 결과를 볼까요?')) finishExam();
 });
 $('startExam').addEventListener('click', () => { if (needWords()) startExam(shuffle(pool()).slice(0, wantedCount())); });
@@ -169,4 +170,45 @@ async function startExCard(words, from) {
   window.SITE_SUB = `${DIV.name} 예문 카드`;
   show('quiz');
   renderCard();
+}
+
+/* 💬 카드 테스트 뒷면 '예문 보기': 그 단어의 예문(뜻마다 하나)을 해석과 함께 보여 준다 */
+$('exPeekBtn').addEventListener('click', async (e) => {
+  e.stopPropagation();
+  try { await loadExamples(); } catch (err) { alert('예문을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'); return; }
+  const list = EXAMPLES[WORD_IDX.get(quiz.words[quiz.i])] || [];
+  $('exPeek').innerHTML = list.length
+    ? list.map((x) => `<p><span class="ex-peek-en">${boldHtml(x[1])}</span><span class="ex-peek-ko">${escH(x[2])}</span></p>`).join('')
+    : '<p class="ex-peek-ko">이 단어는 예문이 없어요.</p>';
+  $('exPeekBtn').classList.add('hidden');
+  $('exPeek').classList.remove('hidden');
+});
+$('exPeek').addEventListener('click', (e) => e.stopPropagation());
+
+/* 🖨️ 예문 빈칸 시험지: 한 장에 10문제 (예문 + 해석 + 보기 5개), 답안지는 번호와 정답 */
+const EX_PER_PAGE = 10;
+const EX_ANS_PER_PAGE = 100;
+function buildExSheet(words) {
+  const qs = words.filter((w) => hasEx(w) && blankOk(w)).map(makeQuestion);
+  if (!qs.length) return null;
+  const nums = '①②③④⑤';
+  const pages = chunk(qs.map((q, i) => [i + 1, q]), EX_PER_PAGE);
+  const test = pages.map((items, p) => `<div class="page">
+      ${pageHead('test', qs.length, '예문 빈칸')}
+      <p class="exs-guide">빈칸에 알맞은 것을 고르세요. 보기는 기본형이에요. (예문에서는 모양이 바뀔 수 있어요)</p>
+      <div class="exs-list">${items.map(([n, q]) => `<div class="exs-item">
+        <p class="exs-en"><span class="n">${n}.</span><span>${blankHtml(q.w, q.en)}</span></p>
+        <p class="exs-ko">${escH(q.ko)}</p>
+        <div class="exs-opts">${q.opts.map((o, i) => `<span>${nums[i]} ${escH(o[1])}</span>`).join('')}</div>
+      </div>`).join('')}</div>
+      <div class="page-foot">시험지 ${p + 1} / ${pages.length}</div>
+    </div>`).join('');
+  const blank = pages.length % 2 ? '<div class="page blank-page"><p>양면 인쇄용 빈 페이지</p></div>' : '';
+  const ansPages = chunk(qs.map((q, i) => [i + 1, q]), EX_ANS_PER_PAGE);
+  const answers = ansPages.map((items, p) => `<div class="page">
+      ${pageHead('answer', qs.length, '예문 빈칸 답안지')}
+      <div class="exs-ans">${items.map(([n, q]) => `<div><span class="n">${n}.</span><b>${nums[q.opts.indexOf(q.w)]}</b> ${escH(q.w[1])}</div>`).join('')}</div>
+      <div class="page-foot">답안지 ${p + 1} / ${ansPages.length}</div>
+    </div>`).join('');
+  return { html: test + blank + answers, skipped: words.length - qs.length };
 }

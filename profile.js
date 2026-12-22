@@ -492,6 +492,10 @@ function renderNotePage(fresh) {
       <button type="button" class="btn primary" data-note-test="1" ${picked ? '' : 'disabled'}><span class="bi">🃏</span> 카드</button>
       <button type="button" class="btn primary" data-note-check="1" ${picked ? '' : 'disabled'}><span class="bi">⚡</span> 체크</button>
       <button type="button" class="btn secondary" data-note-sheet="1" ${picked ? '' : 'disabled'}><span class="bi">📄</span> 시험지</button>
+      ${DIV.ex ? `<div class="note-ex-row">
+        <button type="button" class="btn secondary" data-note-excard="1" ${picked ? '' : 'disabled'}><span class="bi">💭</span> 예문 카드</button>
+        <button type="button" class="btn secondary" data-note-exblank="1" ${picked ? '' : 'disabled'}><span class="bi">✏️</span> 예문 빈칸</button>
+      </div>` : ''}
     </div>` : ''}`;
   show('notePage');
 }
@@ -536,6 +540,12 @@ $('notePage').addEventListener('click', (e) => {
   } else if (e.target.closest('[data-note-check]')) {
     const words = noteWords(p).filter((w) => noteSel.has(w[0]));
     if (words.length) checkStart(words);
+  } else if (e.target.closest('[data-note-excard]')) {
+    const words = noteWords(p).filter((w) => noteSel.has(w[0]));
+    if (words.length) startExCard(shuffle(words), 'note');
+  } else if (e.target.closest('[data-note-exblank]')) {
+    const words = noteWords(p).filter((w) => noteSel.has(w[0]));
+    if (words.length) startExam(shuffle(words), 'note');
   } else if (e.target.closest('[data-note-test]')) {
     const words = noteWords(p).filter((w) => noteSel.has(w[0]));
     if (words.length) startQuiz(shuffle(words), 'note');

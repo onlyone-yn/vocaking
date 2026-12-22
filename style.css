@@ -880,3 +880,35 @@ select, input[type=number] { border-color: #bbb; }
 .exam-actions { gap: 10px; }
 #rangeCard .btn.primary { border: 2px solid #111; } /* 모든 버튼 높이 같게 */
 .ex-note { display: block; margin-top: 2px; font-size: 12.5px; color: #888; }
+/* 오답 노트 아래: 예문 카드 / 예문 빈칸 */
+.note-ex-row { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+/* 💬 카드 테스트 뒷면 예문 보기 */
+.ex-peek-btn { margin-top: 14px; background: #fff; border: 1.5px solid #111; border-radius: 999px; padding: 6px 14px; font-size: 14px; font-weight: 700; color: #111; }
+.ex-peek { margin-top: 12px; width: 100%; text-align: left; border-top: 2px dashed #ccc; padding-top: 10px; }
+.ex-peek p { margin: 0 0 8px; }
+.ex-peek-en { display: block; font-size: 16px; line-height: 1.5; color: #111; }
+.ex-peek-ko { display: block; font-size: 13.5px; color: #666; margin-top: 1px; }
+/* 시험지 종류 고르기 */
+.sheet-kind { width: 100%; display: grid; grid-template-columns: 1fr 1fr; border-color: #111; border-radius: 8px; }
+.sheet-kind button { padding: 8px 0; font-size: 14px; font-weight: 700; background: #fff; color: #111; border: none; }
+.sheet-kind button + button { border-left: 2px solid #111; }
+.sheet-kind button.on { background: #111; color: #fff; }
+.sheet-note { color: #c23b3b; font-weight: 700; }
+/* 예문 빈칸 시험지 */
+.exs-guide { margin: 0 0 3mm; font-size: 9.5pt; color: #444; }
+.exs-list { flex: 1; display: flex; flex-direction: column; }
+.exs-item { padding: 2.2mm 0 2.4mm; border-bottom: 1px solid #ccc; break-inside: avoid; }
+.exs-en { margin: 0; display: flex; gap: 2mm; font-size: 11pt; line-height: 1.45; }
+.exs-en .n { flex: none; width: 7mm; text-align: right; color: #666; }
+.exs-en .ex-blank { min-width: 22mm; border-bottom-width: 1.5px; }
+.exs-ko { margin: .6mm 0 1.2mm 9mm; font-size: 8.8pt; color: #555; }
+.exs-opts { margin-left: 9mm; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1mm 2mm; font-size: 9.5pt; }
+.exs-opts span { overflow-wrap: anywhere; }
+.exs-ans { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(25, 8.6mm); grid-auto-flow: column; gap: 0 4mm; font-size: 9.5pt; align-content: start; }
+.exs-ans > div { display: flex; align-items: center; gap: 1.5mm; border-bottom: 1px solid #ddd; overflow: hidden; white-space: nowrap; }
+.exs-ans .n { width: 7mm; text-align: right; color: #666; flex: none; }
+/* 인쇄할 때는 검정 배경과 맨 위 onlyone edu 줄을 빼고 시험지만 */
+@media print {
+  html, body { background: #fff !important; }
+  .brand { display: none !important; }
+}

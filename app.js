@@ -178,6 +178,8 @@ function renderCard() {
   $('tapHint').classList.remove('hidden');
   $('flashcard').classList.remove('revealed');
   $('markBtns').classList.add('hidden');
+  $('exPeekBtn').classList.add('hidden');
+  $('exPeek').classList.add('hidden');
 }
 
 function reveal() {
@@ -188,6 +190,7 @@ function reveal() {
   $('tapHint').classList.add('hidden');
   $('flashcard').classList.add('revealed');
   $('markBtns').classList.remove('hidden');
+  if (DIV.ex && !quiz.ex) $('exPeekBtn').classList.remove('hidden'); // 💬 예문 보기 (exam.js)
 }
 
 // ↶ 이전 카드: 방금 누른 ✅⭐❌를 취소하고 그 카드로 돌아간다 (뜻이 보이는 상태로)
@@ -236,7 +239,7 @@ const TAG = { bad: '❌', save: '⭐' };
 
 function showResult() {
   $('goHome').textContent = quiz.from === 'note' ? '오답 노트로' : '처음으로';
-  if (quiz.from === 'exam' || quiz.ex) renderProfileCard(); // 예문 테스트는 이어 풀기 기록과 상관없음
+  if (quiz.blank || quiz.ex) renderProfileCard(); // 예문 테스트는 이어 풀기 기록과 상관없음
   else pfFinish(); // 다 풀었으니 이어서 풀기 기록은 지운다
   if (quiz.marks.length === quiz.words.length) pfCompleted(); // 끝까지 다 풀었을 때만 오늘 공부한 날로 기록
   const total = quiz.marks.length;
@@ -281,7 +284,7 @@ function needWords() {
 $('startTest').addEventListener('click', () => { if (needWords()) startQuiz(shuffle(pool()).slice(0, wantedCount())); });
 $('retryReview').addEventListener('click', () => {
   if (quiz.ex) startExCard(shuffle(quiz.review), quiz.from); // 예문 카드 → 예문 카드로 다시
-  else if (quiz.from === 'exam') startExam(shuffle(quiz.review)); // 예문 빈칸 → 예문 빈칸으로 다시
+  else if (quiz.blank) startExam(shuffle(quiz.review), quiz.from); // 예문 빈칸 → 예문 빈칸으로 다시
   else startQuiz(shuffle(quiz.review), quiz.from);
 });
 function quizBack() { if (quiz && quiz.from === 'note' && me()) renderNotePage(false); else show('home'); }
@@ -324,7 +327,7 @@ function chunk(arr, n) {
   return out;
 }
 
-function pageHead(kind, total) {
+function pageHead(kind, total, tag) {
   const info = kind === 'test'
     ? `<span>이름 <span class="blank"></span></span><span>점수 <span class="blank"></span> / ${total}</span>`
     : '';
@@ -332,7 +335,7 @@ function pageHead(kind, total) {
     <div class="page-head">
       <div class="title-row">
         <h3>단어왕 ${esc(DIV.name)} <span class="range">${esc(noteSheet ? noteSheet.label : rangeText())}</span></h3>
-        <span class="tag">${kind === 'test' ? '시험지' : '답안지'}</span>
+        <span class="tag">${tag || (kind === 'test' ? '시험지' : '답안지')}</span>
       </div>
       <div class="info-row">
         <span>${total}문항</span>
@@ -362,13 +365,30 @@ function buildPages(words, kind) {
 
 // 오답 노트로 만든 시험지: 정해진 단어 목록과 머리글 (null이면 보통 시험지)
 let noteSheet = null; // { words, label }
-function makeSheet() {
+// 시험지 종류: 'word' 단어 시험지 / 'ex' 예문 빈칸 시험지 (예문이 있는 부문만, exam.js)
+let sheetKind = 'word';
+async function makeSheet() {
   const words = noteSheet ? shuffle(noteSheet.words) : shuffle(pool()).slice(0, wantedCount());
+  show('sheet');
+  $('sheetKind').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.k === sheetKind));
+  $('sheetNote').classList.add('hidden');
+  if (sheetKind === 'ex') {
+    // 다른 브라우저로 넘어와 바로 여는 경우: exam.js 가 아직 안 읽혔으면 기다린다
+    if (typeof loadExamples === 'undefined') await new Promise((r) => document.addEventListener('DOMContentLoaded', r, { once: true }));
+    try { await loadExamples(); } catch (e) { alert('예문을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'); sheetKind = 'word'; return makeSheet(); }
+    const r = buildExSheet(words);
+    if (!r) { alert('고른 단어가 전치사·접속사뿐이라 예문 빈칸 시험지를 만들 수 없어요.\n(빈칸에 답이 여러 개가 될 수 있어서 빼고 있어요)'); sheetKind = 'word'; return makeSheet(); }
+    $('pages').innerHTML = r.html;
+    if (r.skipped) {
+      $('sheetNote').textContent = `전치사·접속사 ${r.skipped}개는 빠졌어요. (빈칸에 답이 여러 개가 될 수 있어서)`;
+      $('sheetNote').classList.remove('hidden');
+    }
+    return;
+  }
   // 시험지 쪽수가 홀수면 빈 페이지를 한 장 넣어서, 양면 인쇄 때 답안지가 새 종이에서 시작하게 한다
   const testPages = Math.ceil(words.length / TEST_PER_PAGE);
   const blank = testPages % 2 ? '<div class="page blank-page"><p>양면 인쇄용 빈 페이지</p></div>' : '';
   $('pages').innerHTML = buildPages(words, 'test') + blank + buildPages(words, 'answer');
-  show('sheet');
 }
 function makeNoteSheet(words, label) {
   noteSheet = { words, label };
@@ -377,6 +397,12 @@ function makeNoteSheet(words, label) {
 
 $('makeSheet').addEventListener('click', () => { if (!needWords()) return; noteSheet = null; makeSheet(); });
 $('reshuffle').addEventListener('click', makeSheet);
+$('sheetKind').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b || b.dataset.k === sheetKind) return;
+  sheetKind = b.dataset.k;
+  makeSheet();
+});
 $('sheetBack').addEventListener('click', () => { if (noteSheet && me()) renderNotePage(false); else show('home'); });
 
 /* ---------- 인쇄 / PDF 저장 ----------
@@ -396,11 +422,11 @@ function sheetUrl() {
   u.hash = '';
   if (noteSheet) {
     const idx = noteSheet.words.map((w) => WORDS.indexOf(w)).filter((i) => i >= 0);
-    u.search = `?d=${D}&sheet=1&w=${idx.join(',')}&label=${encodeURIComponent(noteSheet.label)}`;
+    u.search = `?d=${D}&sheet=1&w=${idx.join(',')}&label=${encodeURIComponent(noteSheet.label)}` + (sheetKind === 'ex' ? '&kind=ex' : '');
     return u.toString();
   }
   u.search = `?d=${D}&sheet=1&from=${a}&to=${b}&n=${wantedCount()}` +
-    (rangeMode === 'pick' ? `&days=${[...pickDays].join(',')}` : '');
+    (rangeMode === 'pick' ? `&days=${[...pickDays].join(',')}` : '') + (sheetKind === 'ex' ? '&kind=ex' : '');
   return u.toString();
 }
 
@@ -444,6 +470,7 @@ updateCount();
 (function openSheetFromUrl() {
   const q = new URLSearchParams(location.search);
   if (!q.get('sheet')) return;
+  if (q.get('kind') === 'ex' && DIV.ex) sheetKind = 'ex';
   if (q.get('w')) { // 오답 노트 시험지
     const ws = q.get('w').split(',').map(Number).map((i) => WORDS[i]).filter(Boolean);
     makeNoteSheet(ws, q.get('label') || '오답 노트');
