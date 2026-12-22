@@ -824,3 +824,7 @@ select, input[type=number] { border-color: #bbb; }
 /* 프로필 만들기: 발음 안내 강조 (형광펜) */
 .hl-box { display: block; padding-left: 12px; margin-top: 2px; }
 .hl { background: linear-gradient(transparent 50%, #ffe27a 50%); -webkit-box-decoration-break: clone; box-decoration-break: clone; color: #111; }
+/* 대회 날짜: 요일은 작은 한글 글씨로 (한 줄에 들어가게) */
+.date { white-space: nowrap; font-size: 26px; }
+.date .wd { font-family: "Noto Sans KR", sans-serif; font-style: normal; font-weight: 800; font-size: 15px; margin: 0 2px 0 1px; vertical-align: 2px; }
+@media (max-width: 370px) { .date { font-size: 24px; letter-spacing: 0; } }

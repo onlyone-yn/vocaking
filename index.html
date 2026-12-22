@@ -13,11 +13,11 @@
   /* ================= 여기만 고치면 되는 설정 =================
      V: 수정할 때마다 바꾸는 버전 번호 (학생 폰이 새 버전을 받게)
      대회 정보, 공지(대문 / 부문별) */
-  const V = '20261222c';
+  const V = '20261222d';
   const CONTEST = {
     round: '제 4 회',
     start: '2027-02-22', end: '2027-02-23',   // D-day 계산용
-    dateText: '2027. 02. 22-23',
+    dateText: '2027. 02. 22(월)-23(화)',
     info: '오후 2시 ~ 2시 30분 · 객관식 50문제',
   };
   // 부문: 주소 ?d=e 처럼 들어온다
@@ -71,7 +71,7 @@
   </header>
 
   <div class="card">
-    <div class="win-bar"><span>대회안내</span></div>
+    <div class="win-bar"><span>대회 안내</span></div>
     <p class="date" id="dateText"></p>
     <div class="info-line"><span class="muted" id="infoText"></span><span class="dday big" id="ddayL"></span></div>
   </div>
@@ -258,7 +258,7 @@
   // 대문 채우기
   const $L = (id) => document.getElementById(id);
   $L('round').textContent = CONTEST.round;
-  $L('dateText').textContent = CONTEST.dateText;
+  $L('dateText').innerHTML = CONTEST.dateText.replace(/\(([월화수목금토일])\)/g, '<span class="wd">($1)</span>'); // 요일은 작게
   $L('infoText').textContent = CONTEST.info;
   const dd = dday();
   for (const id of ['ddayL', 'ddayD']) { $L(id).textContent = dd; $L(id).classList.toggle('hidden', !dd); }
