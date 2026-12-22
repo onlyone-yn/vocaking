@@ -984,3 +984,9 @@ select, input[type=number] { border-color: #bbb; }
 .gd-hl { background: #ffe27a; padding: 0 2px; font-weight: 700; }
 .gd-warn { color: #d64545; font-weight: 700; }
 .gd-in, .gd-sec summary { word-break: keep-all; overflow-wrap: anywhere; }
+/* 사용법: 설명 줄마다 점(•), 글씨 크기·간격 통일 */
+.gd-in > p:not(.gd-same) { position: relative; padding-left: 14px; margin: 0 0 9px; font-size: 14px; color: #222; line-height: 1.6; }
+.gd-in > p:not(.gd-same)::before { content: "•"; position: absolute; left: 2px; top: 0; font-weight: 700; }
+.gd-in > .gd-btns, .gd-in > .gd-vs, .gd-in > .gd-marks { margin: 2px 0 10px; }
+.gd-in > .gd-same { margin: 0 0 10px !important; }
+.gd-in > :last-child { margin-bottom: 0 !important; }
