@@ -828,3 +828,5 @@ select, input[type=number] { border-color: #bbb; }
 .date { white-space: nowrap; font-size: 26px; }
 .date .wd { font-family: "Noto Sans KR", sans-serif; font-style: normal; font-weight: 800; font-size: 15px; margin: 0 2px 0 1px; vertical-align: 2px; }
 @media (max-width: 370px) { .date { font-size: 24px; letter-spacing: 0; } }
+/* 선택 핸들 테두리 안 글자: 위·아래 여백 같게 (한글 글꼴은 아래 여백이 좁아 보여서 글자를 살짝 위로) */
+.sel-box { padding: 2.5px 12px 4.5px; }
