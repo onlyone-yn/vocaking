@@ -400,6 +400,7 @@ $('reshuffle').addEventListener('click', makeSheet);
 $('sheetKind').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b || b.dataset.k === sheetKind) return;
+  if (b.dataset.k === 'ex' && !DIV.ex) { alert('예문 빈칸 시험지는 준비 중이에요.\n조금만 기다려 주세요!'); return; }
   sheetKind = b.dataset.k;
   makeSheet();
 });

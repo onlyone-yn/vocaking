@@ -5,7 +5,10 @@
    - 예문 데이터(words/부문-ex.js)는 이 버튼을 누를 때만 불러온다 → 평소에는 가볍다
    - 오답 보기는 같은 Day의 다른 단어에서 고르고, 뜻이 같은 단어(under/below 등)는 빼서 정답이 두 개가 되지 않게 한다 */
 
-let ex = null; // { qs: [문제], i, marks: [{ word, kind }], answered }
+let ex = null;
+const EX_READY_MSG = '예문 테스트는 준비 중이에요.\n조금만 기다려 주세요!';
+// 예문이 아직 들어오지 않은 부문 (index.html DIVS 에 ex: true 가 없음): 버튼은 보이고, 누르면 안내만
+function exNotReady() { if (DIV.ex) return false; alert(EX_READY_MSG); return true; } // { qs: [문제], i, marks: [{ word, kind }], answered }
 
 function loadExamples() {
   return new Promise((ok, fail) => {
@@ -94,6 +97,7 @@ function makeQuestion(w) {
 }
 
 async function startExam(words, from) {
+  if (exNotReady()) return;
   if (!me()) { renderProfilePage(); return; }
   try { await loadExamples(); } catch (e) { alert('예문을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'); return; }
   const usable = words.filter((w) => hasEx(w) && blankOk(w));
@@ -156,12 +160,13 @@ $('quitExam').addEventListener('click', () => {
   if (!ex.marks.length) { quizBack(); return; }
   if (confirm('예문 테스트를 그만하고 지금까지 결과를 볼까요?')) finishExam();
 });
-$('startExam').addEventListener('click', () => { if (needWords()) startExam(shuffle(pool()).slice(0, wantedCount())); });
-$('startExCard').addEventListener('click', () => { if (needWords()) startExCard(shuffle(pool()).slice(0, wantedCount())); });
+$('startExam').addEventListener('click', () => { if (!exNotReady() && needWords()) startExam(shuffle(pool()).slice(0, wantedCount())); });
+$('startExCard').addEventListener('click', () => { if (!exNotReady() && needWords()) startExCard(shuffle(pool()).slice(0, wantedCount())); });
 
 /* 💭 예문 카드: 카드 테스트 화면(app.js)을 그대로 쓰고 quiz.ex 에 단어마다 고른 예문을 담는다
    이어 풀기 기록은 쓰지 않는다 (카드 테스트를 풀다 멈춘 기록이 있어도 그대로 둔다) */
 async function startExCard(words, from) {
+  if (exNotReady()) return;
   if (!me()) { renderProfilePage(); return; }
   try { await loadExamples(); } catch (e) { alert('예문을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'); return; }
   words = words.filter(hasEx);

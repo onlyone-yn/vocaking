@@ -492,10 +492,10 @@ function renderNotePage(fresh) {
       <button type="button" class="btn primary" data-note-test="1" ${picked ? '' : 'disabled'}><span class="bi">🃏</span> 카드</button>
       <button type="button" class="btn primary" data-note-check="1" ${picked ? '' : 'disabled'}><span class="bi">⚡</span> 체크</button>
       <button type="button" class="btn secondary" data-note-sheet="1" ${picked ? '' : 'disabled'}><span class="bi">📄</span> 시험지</button>
-      ${DIV.ex ? `<div class="note-ex-row">
+      <div class="note-ex-row">
         <button type="button" class="btn secondary" data-note-excard="1" ${picked ? '' : 'disabled'}><span class="bi">💭</span> 예문 카드</button>
         <button type="button" class="btn secondary" data-note-exblank="1" ${picked ? '' : 'disabled'}><span class="bi">✏️</span> 예문 빈칸</button>
-      </div>` : ''}
+      </div>
     </div>` : ''}`;
   show('notePage');
 }
