@@ -925,4 +925,7 @@ select, input[type=number] { border-color: #bbb; }
 .exs-ko { margin: 0 0 .4mm 9mm; font-size: 7.8pt; line-height: 1.25; }
 .exs-opts { line-height: 1.25; }
 .exs-list ~ .page-foot { margin-top: 1.5mm; }
-.exs-item { padding: 1.3mm 0 1.3mm; } /* 남는 아래 여백을 문제 사이로 */
+.exs-item { padding: 1.1mm 0 1.2mm; }
+/* 예문 빈칸 시험지: 쪽 번호를 종이 맨 아래에 고정해서 문제 칸을 조금 더 쓴다 */
+.page { position: relative; }
+.exs-list ~ .page-foot { position: absolute; left: 0; right: 0; bottom: 5mm; margin: 0; }
