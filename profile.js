@@ -275,7 +275,7 @@ function renderProfilePage() {
       <div class="pf-info">
         <p>• 기록은 <b>지금 접속한 앱에만</b> 저장돼요.</p>
         <p>• 다른 폰·앱으로 옮길 땐 <b>💾 기록 백업</b>을 쓰세요.</p>
-        <p>• 🔊 <b>발음 듣기</b>는 카톡에서 안 될 수 있어요.<br>&nbsp;&nbsp;&nbsp;발음을 들으려면 <b>처음부터 사파리·크롬 등</b><br>&nbsp;&nbsp;&nbsp;<b>인터넷 앱</b>으로 링크를 열고 프로필을 만드세요.</p>
+        <p>• 🔊 <b>발음 듣기</b>는 카톡에서 안 될 수 있어요.<br><span class="hl-box"><span class="hl">발음을 들으려면 <b>처음부터 사파리·크롬 등</b><br><b>인터넷 앱</b>으로 링크를 열고 프로필을 만드세요.</span></span></p>
       </div>
       <h3 class="pf-sub">이 휴대폰의 프로필</h3>
       ${pfdb.profiles.length ? pfdb.profiles.map((p) => `

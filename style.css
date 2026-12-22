@@ -821,3 +821,6 @@ select, input[type=number] { border-color: #bbb; }
 .win-bar .help-btn.on { background: #111; color: #fff; }
 #notePage .note-help { margin-top: 0; }
 #notePage .note-pick-head { margin-top: 2px; }
+/* 프로필 만들기: 발음 안내 강조 (형광펜) */
+.hl-box { display: block; padding-left: 12px; margin-top: 2px; }
+.hl { background: linear-gradient(transparent 50%, #ffe27a 50%); -webkit-box-decoration-break: clone; box-decoration-break: clone; color: #111; }
