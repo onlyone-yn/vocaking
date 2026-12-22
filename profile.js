@@ -229,7 +229,7 @@ function renderProfileCard() {
         </div>
       </div>` : ''}
     </div>
-    ${pfOK ? '' : '<p class="hint warn">이 앱에서는 기록을 저장할 수 없어요. 사파리·크롬 등 인터넷 앱으로 열어 주세요.</p>'}`;
+    ${pfOK ? '' : '<p class="hint warn">이 앱에서는 기록을 저장할 수 없어요. 삼성 인터넷, 네이버, 사파리, 크롬 등으로 열어 주세요.</p>'}`;
   syncDayPicks();
 }
 
@@ -271,11 +271,10 @@ function renderProfilePage() {
         <h2>프로필을 만들어 주세요</h2>
         <p class="hint">${escH(DIV.name)} 오답 노트와 Day별 암기율이 저장돼요.<br>다른 부문과 기록이 따로 저장돼요.</p>
       </div>`}
-      <p class="pf-warn">⚠️ 항상 <b>같은 방법</b>으로 들어오세요.<br>카톡 ↔ 인터넷 앱은 기록이 따로 저장돼요.</p>
+      <p class="pf-warn">⚠️ 기록은 <b>지금 들어온 앱에만</b> 저장돼요.<br>항상 <b>같은 앱</b>으로 들어오세요.</p>
       <div class="pf-info">
-        <p>• 기록은 <b>지금 접속한 앱에만</b> 저장돼요.</p>
-        <p>• 다른 폰·앱으로 옮길 땐 <b>💾 기록 백업</b>을 쓰세요.<br>&nbsp;&nbsp;&nbsp;백업은 <b>그때까지의 기록을 한 번 옮기는 것</b>이라<br>&nbsp;&nbsp;&nbsp;<b class="warn-b">실시간으로 연동되지 않아요.</b><br>&nbsp;&nbsp;&nbsp;공부는 <b>한 기기에서만</b> 하세요.</p>
-        <p>• 🔊 <b>발음 듣기</b>는 카톡에서 안 될 수 있어요.<br><span class="hl-box"><span class="hl">발음을 들으려면 <b>처음부터 사파리·크롬 등</b><br><b>인터넷 앱</b>으로 링크를 열고 프로필을 만드세요.</span></span></p>
+        <p>• 폰·앱을 바꿀 땐 <b>💾 기록 백업</b>으로 옮기세요.<br>&nbsp;&nbsp;&nbsp;<b class="warn-b">실시간 연동이 아니라서</b> 공부는 <b>한 기기에서만</b>!</p>
+        <p>• 🔊 <b>발음</b>은 카톡에서 안 될 수 있어요.<br><span class="hl-box"><span class="hl"><b>삼성 인터넷, 네이버, 사파리, 크롬 등</b>으로<br>처음부터 열고 프로필을 만드세요.</span></span></p>
       </div>
       <h3 class="pf-sub">이 휴대폰의 프로필</h3>
       ${pfdb.profiles.length ? pfdb.profiles.map((p) => `
@@ -336,7 +335,7 @@ async function readBackup(text) {
   if (!m) throw new Error('코드를 찾을 수 없어요.');
   let bytes = unb64u(m[2]);
   if (m[1] === '1') {
-    if (typeof DecompressionStream !== 'function') throw new Error('이 앱에서는 코드를 열 수 없어요. 사파리·크롬으로 열어 주세요.');
+    if (typeof DecompressionStream !== 'function') throw new Error('이 앱에서는 코드를 열 수 없어요. 삼성 인터넷, 네이버, 사파리, 크롬 등으로 열어 주세요.');
     bytes = await zipBytes(bytes, 'd');
   }
   const d = JSON.parse(new TextDecoder().decode(bytes));
