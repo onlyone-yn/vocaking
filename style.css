@@ -939,3 +939,4 @@ select, input[type=number] { border-color: #bbb; }
 .exs-item { padding: 1.9mm 0 2mm; }
 /* 해석은 예문 바로 뒤에 두 칸 띄고 이어서 */
 .exs-en .exs-ko { display: inline; margin: 0 0 0 1.3em; font-size: 8.8pt; color: #555; white-space: normal; }
+.exs-opts { margin-top: 1.8mm; } /* 예문과 보기 사이 살짝 띄움 */
