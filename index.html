@@ -13,7 +13,7 @@
   /* ================= 여기만 고치면 되는 설정 =================
      V: 수정할 때마다 바꾸는 버전 번호 (학생 폰이 새 버전을 받게)
      대회 정보, 공지(대문 / 부문별) */
-  const V = '20261224a';
+  const V = '20261224b';
   const CONTEST = {
     round: '제 4 회',
     start: '2027-02-22', end: '2027-02-23',   // D-day 계산용
@@ -25,7 +25,7 @@
     e:   { name: '초등부', count: '500개', ex: true }, // ex: 예문 테스트 있음 (words/e-ex.js)
     m:   { name: '중등부', count: '1000개', ex: true },
     h12: { name: '고 1,2', count: '2000개', ex: true },
-    h3:  { name: '고 3',  count: '3000개' },
+    h3:  { name: '고 3',  count: '3000개', ex: true },
   };
   // 공지: 비워 두면('') 안 보인다
   //  - 대문 공지: text만
@@ -113,7 +113,6 @@
     <div class="gd-marks"><span class="gd-g">✅ 맞았어요</span><span class="gd-y">⭐ 헷갈려요</span><span class="gd-r">❌ 틀렸어요</span></div>
     <p class="gd-small">⭐·❌ 단어는 자동으로 <b>오답 노트</b>에 들어가요.</p>
     <p class="gd-small">카드 테스트 뒷면의 <b>💬 예문 보기</b>로 예문도 볼 수 있어요.</p>
-    <p class="gd-small">예문 기능은 지금 초등부·중등부·고 1,2만 돼요. 고 3은 준비 중이에요.</p>
     </div></details>
     
     <details class="gd-sec"><summary>오답 노트</summary><div class="gd-in">
