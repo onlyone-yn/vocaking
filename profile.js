@@ -323,7 +323,7 @@ async function zipBytes(bytes, way) {
   return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(cs)).arrayBuffer());
 }
 async function makeBackup(p) {
-  const { session, ...keep } = p;
+  const { session, exRot, ...keep } = p; // 예문 순서 기록은 백업 코드를 짧게 하려고 뺀다
   const bytes = new TextEncoder().encode(JSON.stringify({ v: 1, div: D, at: Date.now(), p: keep }));
   if (typeof CompressionStream === 'function') {
     try { return 'VOCA1.' + b64u(await zipBytes(bytes, 'c')); } catch (e) { /* 압축 실패 → 그냥 */ }

@@ -93,12 +93,31 @@ const plainText = (en) => en.replace(/\*/g, '');
 
 // 전치사·접속사는 빈칸에 다른 보기(that, when 등)도 문법상 들어갈 수 있어서 예문 빈칸에서는 빼고 예문 카드로만 연습한다
 const blankOk = (w) => !/^(전|접|관대|prep|conj)/.test(posOf(w));
-const pickEx = (w) => { const L = EXAMPLES[WORD_IDX.get(w)]; return L[Math.floor(Math.random() * L.length)]; };
+/* 예문이 여러 개인 단어: 학생(프로필)마다 돌아가며 보여 준다 (①→②→③→①…).
+   p.exRot[단어] = 다음에 보여 줄 예문 번호. 예문 카드·예문 빈칸이 같이 쓴다. 시험지는 랜덤. */
+const exList = (w) => EXAMPLES[WORD_IDX.get(w)] || [];
+const pickEx = (w, rotate) => {
+  const L = exList(w);
+  if (L.length < 2) return L[0];
+  if (!rotate) return L[Math.floor(Math.random() * L.length)];
+  const p = me();
+  return L[((p && p.exRot && p.exRot[wkey(w)]) || 0) % L.length];
+};
+const pickExRot = (w) => pickEx(w, true);
+// 화면에 실제로 보여 준 예문을 기록 → 다음엔 그다음 예문
+function exShown(w, e) {
+  const L = exList(w), p = me();
+  if (L.length < 2 || !p) return;
+  const i = L.indexOf(e);
+  if (i < 0) return;
+  (p.exRot ||= {})[wkey(w)] = (i + 1) % L.length;
+  pfSave();
+}
 const hasEx = (w) => (EXAMPLES[WORD_IDX.get(w)] || []).length > 0;
 
-function makeQuestion(w) {
-  const [mean, en, ko] = pickEx(w);
-  return { w, mean, en, ko, opts: shuffle([w, ...distractors(w, 4)]) };
+function makeQuestion(w, rotate) {
+  const e = pickEx(w, rotate === true), [mean, en, ko] = e;
+  return { w, e, mean, en, ko, opts: shuffle([w, ...distractors(w, 4)]) };
 }
 
 async function startExam(words, from) {
@@ -107,7 +126,7 @@ async function startExam(words, from) {
   try { await loadExamples(); } catch (e) { alert('예문을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'); return; }
   const usable = words.filter((w) => hasEx(w) && blankOk(w));
   if (!usable.length) { alert('고른 범위가 전치사·접속사뿐이에요.\n이 단어들은 빈칸에 답이 여러 개가 될 수 있어서\n💭 예문 카드로 연습해 주세요.'); return; }
-  ex = { qs: usable.map(makeQuestion), i: 0, marks: [], answered: false, from: from || 'home' };
+  ex = { qs: usable.map((w) => makeQuestion(w, true)), i: 0, marks: [], answered: false, from: from || 'home' };
   quiz = { words: [], marks: [], from: ex.from, blank: true }; // 그만하기 → 시작한 화면으로 (quizBack)
   show('exam');
   renderExam();
@@ -119,6 +138,7 @@ function renderExam() {
   $('examProgress').textContent = `${ex.i + 1} / ${n}`;
   $('examBar').style.width = (ex.i / n) * 100 + '%';
   $('examSentence').innerHTML = blankHtml(q.w, q.en);
+  exShown(q.w, q.e);
   $('examKo').textContent = q.ko;
   $('examKo').classList.remove('hidden');
   // 예문에서 모양이 바뀐 단어(disappeared, by myself 등)는 보기가 기본형이라는 것을 알려 준다
@@ -177,7 +197,7 @@ async function startExCard(words, from) {
   try { await loadExamples(); } catch (e) { alert('예문을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'); return; }
   words = words.filter(hasEx);
   if (!words.length) { alert('이 범위에는 예문이 없어요.'); return; }
-  quiz = { words, ex: words.map(pickEx), i: 0, marks: [], revealed: false, from: from || 'home' };
+  quiz = { words, ex: words.map(pickExRot), i: 0, marks: [], revealed: false, from: from || 'home' };
   window.SITE_SUB = `${DIV.name} 예문 카드`;
   show('quiz');
   renderCard();
@@ -201,7 +221,7 @@ $('exPeek').addEventListener('click', (e) => e.stopPropagation());
 const EX_PER_PAGE = 15;
 const EX_ANS_PER_PAGE = 100;
 async function buildExSheet(words, root) {
-  const qs = words.filter((w) => hasEx(w) && blankOk(w)).map(makeQuestion);
+  const qs = words.filter((w) => hasEx(w) && blankOk(w)).map((w) => makeQuestion(w));
   if (!qs.length) return null;
   const nums = '①②③④⑤';
   const two = (q) => (blankHtml(q.w, q.en).match(/ex-blank/g) || []).length > 1;

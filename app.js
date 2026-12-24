@@ -168,6 +168,7 @@ function renderCard() {
   $('fcTitle').textContent = quiz.ex ? '예문 카드' : '카드 테스트';
   if (quiz.ex) { // 📖 예문 카드 (exam.js): 앞면 = 예문 + 질문, 뒷면 = 뜻 + 해석
     const [mean, en, ko] = quiz.ex[quiz.i];
+    exShown(quiz.words[quiz.i], quiz.ex[quiz.i]); // 다음에는 이 단어의 다른 예문이 나오게
     $('qWord').innerHTML = `<p class="ex-sentence">${boldHtml(en)}</p><p class="ex-q">여기서 <b class="ex-hl">${escH(boldText(en))}</b>의 뜻은?</p>`;
     $('qMeaning').innerHTML = `<span class="ex-ans">${escH(mean)}</span><span class="ex-ko">${escH(ko)}</span>`;
   } else {
